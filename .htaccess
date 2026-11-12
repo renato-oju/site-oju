@@ -5,6 +5,11 @@ Options -Indexes
 # Keep repository metadata and internal reference files off the public website.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Endereços antigos da calculadora e do painel levam aos novos.
+  RewriteRule ^ecossistema-oju-hub/painel-vylor(?:/.*)?$ /painel/ [R=301,L]
+  RewriteRule ^ecossistema-oju-hub(?:/.*)?$ /calculadora/ [R=301,L]
+
   RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
   RewriteRule ^(?:CLAUDE\.md|AGENTS\.md|oju-design-system\.md|serve\.py)$ - [F,L,NC]
 </IfModule>
