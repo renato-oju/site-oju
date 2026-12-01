@@ -1092,7 +1092,7 @@ function desenhaCalc(){
         + `<p class="cx-nota">* A célula básica tem 2 câmeras, drone, fotografia e áudio para depoimentos. Valores estimados: todo pedido deste módulo passa pela revisão da Oju antes da contratação (distância, logística, hospedagem, alimentação, previsão do tempo e detalhes de cada evento).</p>`)}
       ${grupoCalc('conteudo', faixa('ds', `Depoimentos simples por ano (${rs('conteudo','ds')} cada)`, 60, 'vídeos') + faixa('cs', `Cartelados simples por ano (${rs('conteudo','cs')} cada)`, 60, 'vídeos')
         + faixa('dc', `Depoimentos complexos por ano (${rs('conteudo','dc')} cada)`, 60, 'vídeos') + faixa('cc', `Cartelados complexos por ano (${rs('conteudo','cc')} cada)`, 60, 'vídeos')
-        + faixa('fe', `Vídeos institucionais para eventos por ano (${rs('conteudo','fe')} cada)`, 60, 'vídeos') + faixa('ritmo', `Entregas no ritmo do evento por ano (${R(cr('conteudo','fe') * num(S.dedicadaPct) / 100 * num(S.credito))} a mais por entrega)`, 20))}
+        + faixa('fe', `Vídeos institucionais para eventos por ano (${rs('conteudo','fe')} cada)`, 60, 'vídeos') + `<p class="cx-nota">Entregas no ritmo do evento (produção instantânea, editada e entregue durante o próprio evento para postagem na hora) têm acréscimo de ${N(S.dedicadaPct)}% sobre o valor de cada vídeo, como taxa de urgência.</p>`)}
       ${grupoCalc('radar', faixa('marcasRadar', `Marcas participando do Radar (${R(S.radarPorMarca[0])} por mês com 1 marca; o valor de cada uma cai conforme entram outras)`, 5, 'marcas') + '<p class="cx-nota">Zero marcas: o Radar fica fora do contrato.</p>')}
     </div>
     <aside class="cx-saida" id="cx-saida" aria-live="polite"></aside>
@@ -1110,7 +1110,7 @@ function contaCalc(){
     acervo: (num(C.video) * cr('acervo','video') + num(C.fotos) * cr('acervo','fotos')) * cred / 12,
     captacao: (celula + link) * cred / 12,
     conteudo: (['cs','ds','dc','cc','fe'].reduce((a, k) => a + num(C[k]) * cr('conteudo', k), 0)
-      + num(C.ritmo) * cr('conteudo','fe') * num(S.dedicadaPct) / 100) * cred / 12,
+      ) * cred / 12,   // entregas no ritmo do evento: acréscimo informado em nota, fora da simulação
     radar: num(C.marcasRadar) > 0 ? num(S.radarPorMarca[Math.min(5, num(C.marcasRadar)) - 1]) : 0,
   };
   const unico = C.posts ? cr('identidade', C.posts) * cred : 0;
@@ -1141,7 +1141,6 @@ function saidaCalc(){
     pac ? `<b>${esc(pac.nome.replace('Pacote de ', '').replace(' de post', ''))}</b> de post com a identidade da marca` : '',
     r.eventos ? `<b>${N(r.eventos)} eventos</b> (${N(r.diarias)} diárias) com produtora local${r.comLink ? `, ${N(r.comLink)} com link de internet` : ''}` : '',
     videos ? `<b>${N(videos)}</b> vídeos prontos por ano` : '',
-    num(C.ritmo) ? `<b>${N(C.ritmo)}</b> entregas no ritmo do evento por ano` : '',
     num(C.marcasRadar) > 0 ? `<b>Curadoria mensal</b> de trends, com reserva exclusiva` : '',
   ].filter(Boolean);
   const np = num(C.marcasPlat || 1);
