@@ -214,18 +214,18 @@ var CONTRATO = {
 /* tabela 2027, em créditos (a mesma da calculadora) */
 var PRECO = { video:12, fotos:3, ds:21, cs:32, dc:69, cc:95, fe:111, ve:16, as:6, ar:11, li:13, ro:21, dg:21, me:6, aa:6,
   cel1:70, celN:60, link1:15, linkN:5 };
-PRECO.rt = PRECO.fe * 50 / 100;   // equipe dedicada: +50% sobre cada entrega feita no ritmo do evento
+PRECO.rt = PRECO.fe * 50 / 100;   // taxa de urgência: +50% sobre cada entrega feita no ritmo do evento
 var NOME = {
   video:'Vídeo bruto', fotos:'Fotos', ds:'Depoimento simples', cs:'Cartelado simples', dc:'Depoimento complexo',
   cc:'Cartelado complexo', fe:'Institucional para eventos', ve:'Versão extra', as:'Adaptação de formato',
   ar:'Adaptação com remontagem', li:'Locução IA', ro:'Roteirização', dg:'Design gráfico', me:'Minutagem extra',
-  aa:'Ajuste após aprovação', rt:'Equipe no ritmo do evento',
+  aa:'Ajuste após aprovação', rt:'Taxa de urgência (ritmo do evento)',
   cel1:'Célula básica · 1ª diária', celN:'Célula básica · diária seguinte', link1:'Link de internet · 1ª diária', linkN:'Link de internet · diária seguinte'
 };
 var VIDEO = ['ds','cs','dc','cc','fe'], ADAPT = ['ve','as','ar'], EXTRA = ['li','ro','dg','me','aa'];
 
 /* o que a simulação prevê para o ano */
-var PLANO = { video:48, fotos:24, ev1:2, ev2:2, ev3:0, evLink:1, cs:24, ds:12, dc:12, cc:0, fe:12, rt:2 };
+var PLANO = { video:48, fotos:24, ev1:2, ev2:2, ev3:0, evLink:1, cs:24, ds:12, dc:12, cc:0, fe:12, rt:0 };   // mesma simulação da calculadora; entregas no ritmo do evento são cobradas à parte, como taxa de urgência
 var planoEventos = PLANO.ev1 + PLANO.ev2 + PLANO.ev3, planoDiarias = PLANO.ev1 + 2 * PLANO.ev2 + 3 * PLANO.ev3;
 var PREVISTO = {
   acervo: PLANO.video * PRECO.video + PLANO.fotos * PRECO.fotos,
@@ -397,7 +397,7 @@ var LINHAS = [
   { n:2, nome:'Acervo', det: N(cont.horas) + ' de ' + PLANO.video + ' h de vídeo · ' + N(cont.lotes) + ' de ' + PLANO.fotos + ' lotes de fotos', prev: PREVISTO.acervo * CR, real: porMod.acervo * CR, cr:[porMod.acervo, PREVISTO.acervo] },
   { n:3, nome:'Gerador de posts', det: CONTRATO.pacote.modelos + ' modelos entregues · ' + N(totalPosts) + ' peças geradas', prev: CONTRATO.pacote.valor, real: CONTRATO.pacote.valor, fixo:'pago' },
   { n:4, nome:'Gestão de produtoras locais', det: cont.eventos + ' de ' + planoEventos + ' eventos · ' + N(cont.diarias) + ' de ' + planoDiarias + ' diárias', prev: PREVISTO.gestao * CR, real: porMod.gestao * CR, cr:[porMod.gestao, PREVISTO.gestao] },
-  { n:5, nome:'Produtora Oju Filmes', det: videosProntos + ' vídeos + ' + cont.adapt + ' adaptações · extras ' + N(cont.extrasCr) + ' créditos', prev: PREVISTO.produtora * CR, real: porMod.produtora * CR, cr:[porMod.produtora, PREVISTO.produtora] },
+  { n:5, nome:'Produtora Oju Filmes', det: videosProntos + ' vídeos + ' + cont.adapt + ' adaptações · extras ' + N(cont.extrasCr) + ' créditos' + (cont.tipos.rt ? ' · ' + cont.tipos.rt + ' com taxa de urgência' : ''), prev: PREVISTO.produtora * CR, real: porMod.produtora * CR, cr:[porMod.produtora, PREVISTO.produtora] },
   { n:6, nome:'Radar de Trends', det: mesesUsados + ' de 12 mensalidades · ' + RADAR_RESERVAS.length + ' trends reservadas', prev: CONTRATO.radarMes * 12, real: CONTRATO.radarMes * mesesUsados, fixo:'em dia' }
 ];
 var TOT = { prev: 0, real: 0 }; LINHAS.forEach(function(l){ TOT.prev += l.prev; TOT.real += l.real; });
