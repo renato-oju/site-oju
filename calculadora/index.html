@@ -666,7 +666,7 @@ const PADRAO = {
   radarPorMarca: [3000, 2000, 1500, 1200, 1000],
   plataformaAno: 60000,
   plataformaAcresc: [60, 45, 30, 25],
-  calc: { ev1:0, ev2:0, ev3:0, evLink:0, video:0, fotos:0, posts:'p12', diarias:6, drone:true, foto:true, dep:false, cam2:false, cs:0, ds:0, dc:0, cc:0, fe:0, ritmo:0, radar:true, marcasRadar:0, marcasPlat:3 },   // medidores começam zerados
+  calc: { ev1:0, ev2:0, ev3:0, evLink:0, video:0, fotos:0, posts:'', diarias:6, drone:true, foto:true, dep:false, cam2:false, cs:0, ds:0, dc:0, cc:0, fe:0, ritmo:0, radar:true, marcasRadar:0, marcasPlat:1 },   // começa no mínimo: medidores zerados, 1 marca, sem pacote de posts
   marcas: [
     marca('m1','Vylor',  { acervo:true, conteudo:false, captacao:false, identidade:true, ia:false, radar:true },
       { video:3, fotos:1, conteudo:{cs:2,ds:1,dc:0,cc:1,fe:0}, extras:{li:1,ro:1},
@@ -719,9 +719,9 @@ function carregar(){
   const base = copia(PADRAO);
   try {
     const t = localStorage.getItem(CHAVE);
-    if (t) { const o = JSON.parse(t); if (o && o.calc && o.final && o.zerado) base.calc = Object.assign(base.calc, o.calc); }   // zerado: posições salvas depois que os medidores passaram a começar em zero
+    if (t) { const o = JSON.parse(t); if (o && o.calc && o.final && o.minimo) base.calc = Object.assign(base.calc, o.calc); }   // minimo: posições salvas depois que a calculadora passou a começar no mínimo
   } catch (_) {}
-  base.final = true; base.zerado = true;
+  base.final = true; base.minimo = true;
   return base;
 }
 function migra(o){ if (o && !o.v10) { o.v10 = true; if (o.calc) ['cs','ds','dc','cc','fe'].forEach(k => { o.calc[k] = Math.min(60, num(o.calc[k]) * 12); }); } if (o && !o.v9) { o.v9 = true; o.radarPorMarca = PADRAO.radarPorMarca.slice(); if (o.calc && o.calc.radar === false) o.calc.marcasRadar = 0; } if (o && o.precos && !o.v8) { o.v8 = true; o.precos.captacao = JSON.parse(JSON.stringify(PADRAO.precos.captacao)); if (o.calc) Object.assign(o.calc, { ev1:2, ev2:2, ev3:0, evLink:1 }); } if (o && !o.v7) { o.v7 = true; if (o.calc) { o.calc.video = num(o.calc.video) * 12; o.calc.fotos = num(o.calc.fotos) * 12; } } if (o && o.precos && !o.v6) { o.v6 = true; const f = (o.precos.acervo || []).find(x => x.id === 'fotos'); if (f) f.cr = 3; } if (o && !o.v5) { o.v5 = true; o.plataformaAno = PADRAO.plataformaAno; o.plataformaAcresc = PADRAO.plataformaAcresc.slice(); if (o.calc) o.calc.marcasPlat = 3; } if (o && o.precos && !o.v4) { o.v4 = true; o.precos.conteudo = JSON.parse(JSON.stringify(PADRAO.precos.conteudo)); o.precos.extras = JSON.parse(JSON.stringify(PADRAO.precos.extras)); } if (o && !o.calc) o.calc = JSON.parse(JSON.stringify(PADRAO.calc)); if (o && Array.isArray(o.marcas) && !o.v3) { o.v2 = o.v3 = true; const P = PADRAO.marcas, ord = P.map(x => x.id); P.forEach(pm => { const m = o.marcas.find(x => x.id === pm.id); if (m) m.mods = JSON.parse(JSON.stringify(pm.mods)); else o.marcas.push(JSON.parse(JSON.stringify(pm))); }); o.marcas.sort((a, b) => (ord.indexOf(a.id) + 1 || 99) - (ord.indexOf(b.id) + 1 || 99)); } if (o && o.precos && Array.isArray(o.precos.posts)) { const ps = o.precos.posts; ps.forEach(x => { if (x.id === 'comum' && x.nome === 'Post comum') x.nome = 'Post de feed'; }); if (!ps.some(x => x.id === 'mosaico')) { const k = ps.findIndex(x => x.id === 'carrossel'); ps.splice(k < 0 ? ps.length : k + 1, 0, { id:'mosaico', nome:'Mosaico', cr:6 }); } } if (o && o.grupo === undefined) { o.grupo = (!o.holding || o.holding === 'Holding') ? PADRAO.grupo : o.holding; delete o.holding; } return o; }
@@ -1059,8 +1059,8 @@ function aviso(txt, erro){ const m = document.getElementById('msg'); m.textConte
 
 /* ---------- ciclo ---------- */
 /* ---------- calculadora de investimento ---------- */
-function calcPadrao(){ return { ev1:0, ev2:0, ev3:0, evLink:0, video:0, fotos:0, posts:'p12', diarias:6, drone:true, foto:true, dep:false, cam2:false,
-  cs:0, ds:0, dc:0, cc:0, fe:0, ritmo:0, radar:true, marcasRadar:0, marcasPlat:3 }; }
+function calcPadrao(){ return { ev1:0, ev2:0, ev3:0, evLink:0, video:0, fotos:0, posts:'', diarias:6, drone:true, foto:true, dep:false, cam2:false,
+  cs:0, ds:0, dc:0, cc:0, fe:0, ritmo:0, radar:true, marcasRadar:0, marcasPlat:1 }; }
 function faixa(chave, rotulo, max, unidade, passo){
   const v = num((S.calc || {})[chave]);
   return `<div class="cx-faixa"><div class="cx-rot"><label for="cx-${chave}">${rotulo}</label><b data-val="${chave}">${N(v)}${unidade ? ' <small>' + unidade + '</small>' : ''}</b></div>
@@ -1135,7 +1135,7 @@ function saidaCalc(){
   const videos = ['cs','ds','dc','cc','fe'].reduce((a, k) => a + num(C[k]), 0);
   const pac = C.posts ? S.precos.identidade.find(x => x.id === C.posts) : null;
   const recebe = [
-    `<b>Hub da marca no ar</b>, com a plataforma dividida entre ${N(C.marcasPlat || 1)} ${num(C.marcasPlat) > 1 ? 'marcas' : 'marca'}`,
+    `<b>Hub da marca no ar</b>${num(C.marcasPlat) > 1 ? `, com a plataforma dividida entre ${N(C.marcasPlat)} marcas` : ''}`,
     num(C.video) ? `<b>${N(C.video)} h</b> de vídeo bruto por ano cortadas, com ficha, no acervo` : '',
     num(C.fotos) ? `<b>${N(num(C.fotos) * 100)}</b> fotos organizadas por ano` : '',
     pac ? `<b>${esc(pac.nome.replace('Pacote de ', '').replace(' de post', ''))}</b> de post com a identidade da marca` : '',
